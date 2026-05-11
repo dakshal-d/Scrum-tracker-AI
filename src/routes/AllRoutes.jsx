@@ -14,6 +14,7 @@ export default function AllRoutes(){
         <Route exact path="/register" element={<SignupPage />}></Route>
         <Route exact path="/login" element={<LoginPage />}></Route>
         <Route exact path="/contactus" element={<ContactUs />}></Route>
+        <Route exact path="/projects" element={<PrivateRoute><NotesPage /></PrivateRoute>}></Route>
         <Route exact path="/notes" element={<PrivateRoute><NotesPage /></PrivateRoute>}></Route>
         <Route path="*" element={<ErrorPage/>}></Route>
 

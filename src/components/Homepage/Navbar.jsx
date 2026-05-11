@@ -3,14 +3,13 @@ import { Disclosure, Menu, Transition } from '@headlessui/react'
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
 import { LOGOUT } from '../../Redux/users/user.types';
 import { useDispatch, useSelector } from 'react-redux';
-// import { useNavigate } from 'react-router-dom';
-//added nav
+import { Link, useLocation } from 'react-router-dom';
+
 const navigation = [
-  { name: 'MemoryChronicles', href: '/', current: true },
-  { name: 'MemoirLane', href: '/notes', current: false },
-  { name: 'ContactUs', href: '/contactus', current: false },
-  { name: 'Login', href: '/login', current: false },
-  { name: 'Register', href: '/register', current: false },
+  { name: 'Projects', href: '/projects' },
+  { name: 'ContactUs', href: '/contactus' },
+  { name: 'Login', href: '/login' },
+  { name: 'Register', href: '/register' },
 
 ]
 
@@ -20,13 +19,14 @@ function classNames(...classes) {
 
 const Navbar=()=> {
   const dispatch = useDispatch()
+  const location = useLocation()
   const handleLogout = () => {
     dispatch({ type: LOGOUT });
   };
   const {auth} = useSelector((state) => state.userReducer)
-  // console.log(auth)
+
   return (
-    <Disclosure as="nav" className="bg-black text-pink-400">
+    <Disclosure as="nav" className="bg-slate-950 text-teal-300">
       {({ open }) => (
         <>
           <div className="mx-auto  max-w-7xl px-2 sm:px-6 lg:px-8 ">
@@ -43,28 +43,30 @@ const Navbar=()=> {
                 </Disclosure.Button>
               </div>
               <div className="flex flex-1 items-center justify-center sm:items-stretch sm:justify-start ">
-                <div className="flex flex-shrink-0 items-center border-b-2 border-purple-500">
-                  <img
-                    className="h-8 w-auto"
-                    src="https://cdn.jim-nielsen.com/ios/512/endless-journal-q-a-diary-2019-01-29.png"
-                    alt="Your Company"
-                  />
+                <div className="flex flex-shrink-0 items-center border-b-2 border-teal-400">
+                  <Link className="text-lg font-bold tracking-tight text-white" to="/">
+                    Scrum Tracker
+                  </Link>
                 </div>
                 <div className="hidden sm:ml-6 sm:block ">
                   <div className="flex space-x-4 ">
-                    {navigation.map((item) => (
-                      <a
+                    {navigation.map((item) => {
+                      const isCurrent = location.pathname === item.href || (item.href === '/projects' && location.pathname === '/notes')
+
+                      return (
+                      <Link
                         key={item.name}
-                        href={item.href}
+                        to={item.href}
                         className={classNames(
-                          item.current ? 'bg-gray-900 text-white' : 'text-gray-200 hover:bg-gray-700 hover:text-white',
+                          isCurrent ? 'bg-slate-800 text-white' : 'text-slate-200 hover:bg-slate-800 hover:text-white',
                           'rounded-md px-3 py-2 text-sm font-medium'
                         )}
-                        aria-current={item.current ? 'page' : undefined}
+                        aria-current={isCurrent ? 'page' : undefined}
                       >
                         {item.name}
-                      </a>
-                    ))}
+                      </Link>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
@@ -78,7 +80,7 @@ const Navbar=()=> {
                       <span className="sr-only">Open user menu</span>
                       <img
                         className="h-8 w-8 rounded-full"
-                        src="https://avatars.dicebear.com/api/male/username.svg"
+                        src="https://api.dicebear.com/7.x/initials/svg?seed=Scrum"
                         alt=""
                       />
                     </Menu.Button>
@@ -114,20 +116,24 @@ const Navbar=()=> {
 
           <Disclosure.Panel className="sm:hidden">
             <div className="space-y-1 px-2 pb-3 pt-2">
-              {navigation.map((item) => (
+              {navigation.map((item) => {
+                const isCurrent = location.pathname === item.href || (item.href === '/projects' && location.pathname === '/notes')
+
+                return (
                 <Disclosure.Button
                   key={item.name}
-                  as="a"
-                  href={item.href}
+                  as={Link}
+                  to={item.href}
                   className={classNames(
-                    item.current ? 'bg-gray-900 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white',
+                    isCurrent ? 'bg-slate-800 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white',
                     'block rounded-md px-3 py-2 text-base font-medium'
                   )}
-                  aria-current={item.current ? 'page' : undefined}
+                  aria-current={isCurrent ? 'page' : undefined}
                 >
                   {item.name}
                 </Disclosure.Button>
-              ))}
+                )
+              })}
             </div>
           </Disclosure.Panel>
         </>

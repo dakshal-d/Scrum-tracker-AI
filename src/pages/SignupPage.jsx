@@ -1,100 +1,140 @@
 import axios from "axios";
 import { useState } from "react";
-// import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { BASE_URL } from "../constants/config";
-import { Player, Controls } from '@lottiefiles/react-lottie-player';
-import { ToastContainer,toast } from "react-toastify";
-import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 export default function SignupPage() {
-  // const nav = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
-  
-  const isEmailValid = (email) => {
-    // Email validation regex pattern
+  const [isSubmitting, setSubmitting] = useState(false);
+
+  const isEmailValid = (emailValue) => {
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailPattern.test(email);
+    return emailPattern.test(emailValue);
   };
-  
-  const handleSignup = async () => {
+
+  const handleSignup = async (event) => {
+    event.preventDefault();
+
     if (!isEmailValid(email)) {
-      toast.error('Invalid email address');
-      // alert("Invalid email address format");
+      toast.error("Invalid email address");
       return;
     }
-  
-    let data = await axios.post(BASE_URL + "/user/register", {
-      name,
-      email,
-      password,
-    });
-  
-    let { message, status } = data.data;
-    if (status === 1) {
-      toast.success(message);
-      setName("");
-      setEmail("");
-      setPassword("");
-    } else {
-      toast.error(message);
+
+    setSubmitting(true);
+    try {
+      const data = await axios.post(BASE_URL + "/user/register", {
+        name,
+        email,
+        password,
+      });
+
+      const { message, status } = data.data;
+      if (status === 1) {
+        toast.success(message);
+        setName("");
+        setEmail("");
+        setPassword("");
+      } else {
+        toast.error(message);
+      }
+    } catch (error) {
+      toast.error("Unable to create account");
+    } finally {
+      setSubmitting(false);
     }
   };
-  
 
   return (
-    <section className="bg-bkg text-content min-h-screen flex flex-col md:flex-row justify-center space-y-10 md:space-y-0 md:space-x-16 items-center my-2 mx-5 md:mx-0 md:my-0">
+    <main className="min-h-[calc(100vh-4rem)] bg-slate-100 px-4 py-10 text-slate-900">
+      <section className="mx-auto grid max-w-6xl overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm lg:grid-cols-[0.9fr_1fr]">
+        <div className="p-8 lg:p-10">
+          <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">
+            Register
+          </p>
+          <h1 className="mt-2 text-2xl font-bold text-slate-950">
+            Create your Scrum Tracker account
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Set up an account to create projects, add teams, assign tasks, and
+            generate review decks.
+          </p>
 
-<div className="animate-pulse absolute top-34 left-24  md:w-[1100px] h-[700px] rounded-3xl bg-purple-300  mix-blend-multiply filter blur-xl opacity-70 "></div>
-<div className="animate-pulse absolute right-24  md:w-[1100px] h-[700px] rounded-3xl bg-indigo-200  mix-blend-multiply filter blur-xl opacity-70"></div>
-
-      <div className="relative isolate overflow-hidden bg-gray-900 shadow-2xl sm:rounded-3xl sm:px-16 md:pt-24 lg:flex lg:gap-x-40 lg:px-24 lg:pt-0 ">
-        <svg
-          viewBox="0 0 1024 1024"
-          className="absolute left-1/2 top-1/2 -z-10 h-[64rem] w-[64rem] -translate-y-1/2 [mask-image:radial-gradient(closest-side,white,transparent)] sm:left-full sm:-ml-80 lg:left-1/2 lg:ml-0 lg:-translate-x-1/2 lg:translate-y-0"
-          aria-hidden="true"
-        >
-          <circle cx={512} cy={512} r={512} fill="url(#759c1415-0410-454c-8f7c-9a820de03641)" fillOpacity="0.7" />
-          <defs>
-            <radialGradient id="759c1415-0410-454c-8f7c-9a820de03641">
-              <stop stopColor="#7775D6" />
-              <stop offset={1} stopColor="#E935C1" />
-            </radialGradient>
-          </defs>
-        </svg>
-        <div className="max-w-sm">
-          <Player
-            autoplay
-            loop
-            src="https://lottie.host/3f6e87fc-d23d-42ab-8459-2b52a26e700a/6PNWARPcNn.json"
-            style={{ height: '350px', width: '350px' }}
-          >
-            <Controls visible={false} buttons={['play', 'repeat', 'frame', 'debug']} />
-          </Player>
-        </div>
-
-        <div className="md:w-1/3 max-w-sm py-8">
-          <div className="text-center ">
-            <label className="mr-1 font-semibold text-white">SignUp / Register</label>
-          </div>
-          <div className="my-5 flex items-center before:mt-0.5 before:flex-1 before:border-t before:border-neutral-300 after:mt-0.5 after:flex-1 after:border-t after:border-neutral-300">
-          </div>
-          <input className="text-sm w-full px-4 py-2 border border-solid border-gray-300 rounded" value={name} type="text" placeholder="Name" onChange={(e) => setName(e.target.value)} />
-          <input className="mt-4 text-sm w-full px-4 py-2 border border-solid border-gray-300 rounded" value={email} type="text" placeholder="Email Address" onChange={(e) => setEmail(e.target.value)} />
-          <input className="text-sm w-full px-4 py-2 border border-solid border-gray-300 rounded mt-4" value={password} type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} />
-          <div className="mt-4 flex justify-between font-semibold text-sm">
-            <label className="flex text-slate-500 hover:text-slate-600 cursor-pointer">
-              <input className="mr-1" type="checkbox" />
-              <span className="text-white">Remember Me</span>
+          <form className="mt-8 space-y-4" onSubmit={handleSignup}>
+            <label className="block text-sm font-medium text-slate-700">
+              Name
+              <input
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+                value={name}
+                type="text"
+                placeholder="Your name"
+                onChange={(event) => setName(event.target.value)}
+              />
             </label>
-          </div>
-          <div className="text-center md:text-left">
-            <button className="mt-4 bg-purple-600 hover:bg-blue-700 px-4 py-2 text-white uppercase rounded text-xs tracking-wider" type="submit" onClick={handleSignup}>Sign-Up</button>
+
+            <label className="block text-sm font-medium text-slate-700">
+              Email address
+              <input
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+                value={email}
+                type="email"
+                placeholder="you@example.com"
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
+
+            <label className="block text-sm font-medium text-slate-700">
+              Password
+              <input
+                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100"
+                value={password}
+                type="password"
+                placeholder="Create a password"
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </label>
+
+            <button
+              className="w-full rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Creating account..." : "Create Account"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-sm text-slate-600">
+            Already have an account?{" "}
+            <Link className="font-semibold text-teal-700 hover:text-teal-800" to="/login">
+              Login
+            </Link>
+          </p>
+        </div>
+
+        <div className="bg-slate-950 p-8 text-white lg:p-10">
+          <p className="text-sm font-semibold uppercase tracking-wide text-teal-300">
+            Built for delivery teams
+          </p>
+          <h2 className="mt-4 text-3xl font-bold tracking-tight">
+            Keep your project rhythm visible
+          </h2>
+          <div className="mt-8 space-y-3 text-sm text-slate-300">
+            <p className="rounded-md border border-slate-800 bg-slate-900 p-4">
+              Add every project with start and end dates.
+            </p>
+            <p className="rounded-md border border-slate-800 bg-slate-900 p-4">
+              Assign each task to a member with task duration and priority.
+            </p>
+            <p className="rounded-md border border-slate-800 bg-slate-900 p-4">
+              Generate WBR and MBR deck requests from live project details.
+            </p>
           </div>
         </div>
-      </div>
-      <ToastContainer/>
-    </section>
+      </section>
+      <ToastContainer />
+    </main>
   );
 }
